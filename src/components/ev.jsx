@@ -13,6 +13,9 @@ import styled from 'styled-components'
 import useEv, { startPreclimate, stopPreclimate } from '../utils/use-ev'
 import { useConfig } from '../utils/ConfigProvider'
 import usePreclimateAnimation from '../utils/use-preclimate-animation'
+import { useCarTripsAvailable } from '../utils/use-car-trips'
+import ErrorBoundary from './ErrorBoundary'
+import CarTrips from './car-trips'
 import clsx from 'clsx'
 
 const Div = styled.div`
@@ -58,14 +61,23 @@ const Div = styled.div`
     color: #a1a0a0;
   }
 
-  .preclimate-button-wrapper {
-    margin-top: 1rem;
+  /* Klima-Button und (falls eingerichtet) Fahrten-Button nebeneinander */
+  .ev-actions {
     margin: 1rem 3px 0 3px;
-    position: relative;
     width: calc(100% - 6px);
+    /* Raster statt Flexbox: die Spalten sind exakt gleich breit, unabhängig vom Innenabstand */
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 9px;
   }
 
-  .preclimate-button {
+  .preclimate-button-wrapper {
+    position: relative;
+  }
+
+  .preclimate-button,
+  .ev-action {
     width: 100%;
     padding: 0.75rem 0.5rem;
     background-color: rgba(255, 255, 255, 0.1);
@@ -182,7 +194,9 @@ const getBatteryColor = (stateOfCharge) => {
 
 const Ev = () => {
   const config = useConfig()
-  const ENABLE_EV = config.ENABLE_EV || false
+  const hasTrips = useCarTripsAvailable()
+  // Im Mock-Modus der Fahrtansicht (?carTripsMock=1) erscheint die Kachel auch ohne Konfiguration.
+  const ENABLE_EV = config.ENABLE_EV || hasTrips || false
 
   const [ evState, error ] = useEv()
   const { preclimateStatus, chargingState, stateOfCharge } = evState
@@ -234,6 +248,8 @@ const Ev = () => {
           </div>
         )}
       </h2>
+      {(error === false || hasTrips) && (
+        <div className="ev-actions">
       {error === false && (
         <div className="preclimate-button-wrapper">
           {isAnimating && (
@@ -261,6 +277,13 @@ const Ev = () => {
             />
             <span>{displayPreclimateStatus ? 'Stop' : 'Start'}</span>
           </button>
+        </div>
+      )}
+          {hasTrips && (
+            <ErrorBoundary compact label="Fahrten">
+              <CarTrips />
+            </ErrorBoundary>
+          )}
         </div>
       )}
     </Div>

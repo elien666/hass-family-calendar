@@ -156,6 +156,37 @@ class TestGetEntitiesFromConfig:
         entities = mgr.get_entities_from_config()
         assert entities == {"sensor.ev_charging"}
 
+    def test_ev_trip_view_entities(self, monkeypatch):
+        """Fahrtansicht: Tracker, Zündung, Kilometerzähler und die Heimzone werden abonniert."""
+        monkeypatch.setenv("SUPERVISOR_TOKEN", "tok")
+        mgr = WebSocketStateManager({
+            "ENABLE_EV": True,
+            "ENTITY_EV_DEVICE_TRACKER": "device_tracker.ev",
+            "ENTITY_EV_IGNITION": "sensor.ev_ignition",
+            "ENTITY_EV_TRIP_DISTANCE": "sensor.ev_distance",
+        })
+        assert mgr.get_entities_from_config() == {
+            "device_tracker.ev", "sensor.ev_ignition", "sensor.ev_distance", "zone.home",
+        }
+
+    def test_ev_trip_view_uses_configured_home_zone(self, monkeypatch):
+        monkeypatch.setenv("SUPERVISOR_TOKEN", "tok")
+        mgr = WebSocketStateManager({
+            "ENABLE_EV": True,
+            "ENTITY_EV_DEVICE_TRACKER": "device_tracker.ev",
+            "LIVETRACK_HOME_ZONE": "zone.zuhause",
+        })
+        assert mgr.get_entities_from_config() == {"device_tracker.ev", "zone.zuhause"}
+
+    def test_ev_without_tracker_skips_home_zone(self, monkeypatch):
+        monkeypatch.setenv("SUPERVISOR_TOKEN", "tok")
+        mgr = WebSocketStateManager({
+            "ENABLE_EV": True,
+            "ENTITY_STATE_OF_CHARGE": "sensor.ev_soc",
+            "ENTITY_EV_IGNITION": "sensor.ev_ignition",
+        })
+        assert mgr.get_entities_from_config() == {"sensor.ev_soc", "sensor.ev_ignition"}
+
 
 # ===========================================================================
 # connect_to_ha()

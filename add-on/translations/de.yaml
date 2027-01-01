@@ -84,6 +84,15 @@ configuration:
         name: Ladezustand-Entität
       entity_state_of_charge:
         name: Akkustand-Entität
+      entity_device_tracker:
+        name: Standort-Entität (Fahrtansicht)
+        description: "device_tracker des Autos. Ist er gesetzt, erscheint neben dem Klima-Button der Button „Fahrten“ mit Karte."
+      entity_ignition:
+        name: Zündungs-Entität (Fahrtansicht)
+        description: "Optional. Sensor, der bei ausgeschalteter Zündung 0 oder off meldet. Ohne ihn werden Fahrten an Pausen zwischen Positionswechseln erkannt."
+      entity_trip_distance:
+        name: Kilometerzähler-Entität (Fahrtansicht)
+        description: "Optional. Tageskilometer oder Kilometerstand in km. Ohne ihn wird die Strecke aus der Linie auf der Karte geschätzt."
   livetrack:
     name: Garmin LiveTrack
     description: Kartenansicht mit der Position laufender Personen (benötigt die HA-Integration "Garmin LiveTrack").

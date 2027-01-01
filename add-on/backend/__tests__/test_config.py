@@ -160,6 +160,16 @@ class TestLoadConfig:
         config = load_config()
         assert config["ENABLE_EV"] is True
 
+    def test_ev_trip_view_entities(self, mock_no_bashio, monkeypatch):
+        monkeypatch.setenv("ENTITY_EV_DEVICE_TRACKER", "device_tracker.ev")
+        monkeypatch.setenv("ENTITY_EV_IGNITION", "sensor.ev_ignition")
+        monkeypatch.setenv("ENTITY_EV_TRIP_DISTANCE", "sensor.ev_distance")
+        config = load_config()
+        assert config["ENABLE_EV"] is True
+        assert config["ENTITY_EV_DEVICE_TRACKER"] == "device_tracker.ev"
+        assert config["ENTITY_EV_IGNITION"] == "sensor.ev_ignition"
+        assert config["ENTITY_EV_TRIP_DISTANCE"] == "sensor.ev_distance"
+
     def test_auto_enables_laundry_from_machines(self, mock_no_bashio, monkeypatch):
         monkeypatch.setenv("LAUNDRY_MACHINES", '[{"entity_id": "sensor.washer", "name": "Waschmaschine"}]')
         config = load_config()

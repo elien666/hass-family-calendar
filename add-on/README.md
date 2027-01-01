@@ -129,6 +129,14 @@ Each feature can be individually enabled or disabled using toggle switches in th
 - When enabled, configure:
   - `entity_everyday_calendar` - Entity ID for the everyday calendar sensor
 
+**Electric Vehicle** (`ev`)
+- Shows the state of charge and a button for preclimatisation
+- Optional trip view: set `entity_device_tracker` to the car's `device_tracker` and a "Fahrten" button appears next to the climate button. It opens a map with the trips of the last 7 days (route, start, destination, home highlighted) and a list with date, time, duration and distance
+  - `entity_ignition` - optional ignition sensor (`0`/`off` = off). A trip lasts from ignition on to ignition off; stops shorter than 5 minutes do not split it. Without it, a trip ends after 5 minutes without a position change
+  - `entity_trip_distance` - optional distance counter in km (trip meter or odometer). Without it the distance is estimated from the line on the map and marked "ca."
+- Trips come from Home Assistant's history, so only what the recorder still keeps is shown (10 days by default)
+- To try the view without a car, open the add-on with `?carTripsMock=1` appended to the URL
+
 **Garmin LiveTrack** (`livetrack`)
 - Adds a "Live" button to the header that opens a map with the current position of people on a Garmin LiveTrack activity, their route so far and the distance from home (home is highlighted)
 - Requires the Home Assistant custom integration [Garmin LiveTrack](https://github.com/tjuuljensen/ha-garmin-livetrack), which provides a `device_tracker` per Garmin user

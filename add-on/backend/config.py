@@ -333,13 +333,17 @@ def load_config() -> Dict[str, Any]:
 
     _load_feature_config(config, enabled_env_key="EV_ENABLED",
         enabled_bashio_key="ev.enabled", config_enable_key="ENABLE_EV",
-        auto_enable_env_keys=["ENTITY_PRECLIMATE_STATUS", "ENTITY_CHARGING_STATE", "ENTITY_STATE_OF_CHARGE"],
+        auto_enable_env_keys=["ENTITY_PRECLIMATE_STATUS", "ENTITY_CHARGING_STATE", "ENTITY_STATE_OF_CHARGE", "ENTITY_EV_DEVICE_TRACKER"],
         auto_enable_mode="any", config_keys=[
             ("ENTITY_PRECLIMATE_STATUS", "ev.entity_preclimate_status", ""),
             ("ENTITY_PRECLIMATE_START", "ev.entity_preclimate_start", ""),
             ("ENTITY_PRECLIMATE_STOP", "ev.entity_preclimate_stop", ""),
             ("ENTITY_CHARGING_STATE", "ev.entity_charging_state", ""),
             ("ENTITY_STATE_OF_CHARGE", "ev.entity_state_of_charge", ""),
+            # Fahrtansicht (optional): Position, Zündung und Kilometerzähler des Autos
+            ("ENTITY_EV_DEVICE_TRACKER", "ev.entity_device_tracker", ""),
+            ("ENTITY_EV_IGNITION", "ev.entity_ignition", ""),
+            ("ENTITY_EV_TRIP_DISTANCE", "ev.entity_trip_distance", ""),
         ], **ctx)
     
     # Garmin LiveTrack: Kartenansicht mit der Position laufender Personen.
