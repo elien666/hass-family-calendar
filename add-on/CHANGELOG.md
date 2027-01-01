@@ -1,6 +1,9 @@
-**1.55.2 - 2027-01-01**
+**1.56.0 - 2027-01-01**
+
+### Features
+- feat(ev): Fahrtansicht mit Karte für das Auto
 
 ### Fixes
-- fix(livetrack): Referer für OSM-Kacheln senden
+- fix(ev): Stand mit Zündung an ist keine Fahrt, Kartenausschnitt bleibt erhalten
 
 
