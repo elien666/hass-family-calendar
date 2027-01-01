@@ -12,6 +12,7 @@ Ein Vollbild-Dashboard für Home Assistant mit Kalenderansicht, Wettervorhersage
 - **Türklingel** — Echtzeit-Benachrichtigungen mit Kameraintegration
 - **Alltagskalender** — Visuelles Tracking für tägliche Gewohnheiten
 - **Elektrofahrzeug** — Ladezustand und Vorklimatisierung steuern
+- **Garmin LiveTrack** — Karte mit der Position laufender Personen und der Entfernung von zu Hause
 
 ## Installation
 
@@ -73,6 +74,19 @@ Beide Optionen müssen gesetzt sein.
 - `entity_preclimate_stop` — Vorklimatisierung stoppen
 - `entity_charging_state` — Ladezustand
 - `entity_state_of_charge` — Akkustand
+
+#### Garmin LiveTrack
+
+Zeigt auf einer Karte, wo jemand während einer Garmin-LiveTrack-Aktivität gerade ist und wie weit von zu Hause entfernt. Voraussetzung ist die Home-Assistant-Integration [Garmin LiveTrack](https://github.com/tjuuljensen/ha-garmin-livetrack), die pro Person einen `device_tracker` anlegt.
+
+- **enabled**: Schaltet den Button „Live“ im Kopfbereich ein.
+- **auto_open**: Karte öffnet sich von selbst, sobald ein LiveTrack startet (Standard: an). Aus = nur über den Button.
+- **home_zone**: Zone, die als Zuhause markiert wird (Standard: `zone.home`).
+- **persons**: Bis zu zwei Personen. Je Eintrag `entity_id` (der `device_tracker`), optional `name`, `color` (z. B. `#ff7043`) und `status_entity_id` (Status-Sensor der Integration, liefert den Puls).
+
+Die gelaufene Spur wird nach einem Neuladen aus der Home-Assistant-Historie wiederhergestellt. Die Kartenkacheln kommen von OpenStreetMap, das Anzeigegerät braucht dafür Internetzugang.
+
+Die LiveTrack-URL mit Zugriffstoken, die der Status-Sensor als Attribut trägt, wird vom Add-on herausgefiltert und erreicht den Browser nicht. Zum Ausprobieren ohne laufenden LiveTrack die Oberfläche mit `?livetrackMock=2` öffnen.
 
 #### Go2RTC Kamerastreams
 

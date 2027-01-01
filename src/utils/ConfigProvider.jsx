@@ -61,6 +61,17 @@ const getDefaultConfig = () => {
     ENTITY_PRECLIMATE_STOP: getEnv('ENTITY_PRECLIMATE_STOP', ''),
     ENTITY_CHARGING_STATE: getEnv('ENTITY_CHARGING_STATE', ''),
     ENTITY_STATE_OF_CHARGE: getEnv('ENTITY_STATE_OF_CHARGE', ''),
+    ENABLE_LIVETRACK: getEnv('ENABLE_LIVETRACK', false),
+    LIVETRACK_AUTO_OPEN: getEnv('LIVETRACK_AUTO_OPEN', true),
+    LIVETRACK_HOME_ZONE: getEnv('LIVETRACK_HOME_ZONE', 'zone.home'),
+    LIVETRACK_PERSONS: (() => {
+      const value = getEnv('LIVETRACK_PERSONS', '[]')
+      try {
+        return typeof value === 'string' ? JSON.parse(value) : value
+      } catch {
+        return []
+      }
+    })(),
     CALENDARS: (() => {
       const value = getEnv('CALENDARS', '[]')
       try {

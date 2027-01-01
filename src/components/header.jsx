@@ -5,6 +5,7 @@ import styled from 'styled-components'
 import clsx from 'clsx'
 import Clock from './clock'
 import Doorbell from '../components/doorbell'
+import Livetrack from '../components/livetrack'
 
 const Div = styled.div`
   display: flex;
@@ -95,6 +96,8 @@ const Header = ({ nextWeek, previousWeek, startWeekWithToday, onOpenMonth }) => 
                   onOpenMonth?.()
                 }
               }}/>
+        {/* Vor der Türklingel: deren Overlay liegt im DOM später und damit obenauf */}
+        <Livetrack />
         <Doorbell />
       </div>
 

@@ -26,6 +26,22 @@ class HACommandError(Exception):
         self.message = message
 
 
+def sanitize_attributes(attributes: Any) -> Dict[str, Any]:
+    """Entfernt Attribute, die einen Garmin-LiveTrack-Link enthalten.
+
+    Der Status-Sensor der LiveTrack-Integration trägt die volle Session-URL samt
+    Zugriffstoken im Attribut "url". Wer den Link hat, kann die Position mitlesen –
+    er darf den Browser deshalb nie erreichen. Gefiltert wird nach Inhalt statt nach
+    Attributname, damit auch umbenannte oder zusätzliche Attribute erfasst sind.
+    """
+    if not isinstance(attributes, dict):
+        return {}
+    return {
+        key: value for key, value in attributes.items()
+        if not (isinstance(value, str) and "livetrack.garmin.com" in value.lower())
+    }
+
+
 class WebSocketStateManager:
     """Manages WebSocket connection to HA and internal state cache."""
     
@@ -112,6 +128,18 @@ class WebSocketStateManager:
             if entity:
                 entities.add(entity)
         
+        # Garmin LiveTrack: Tracker je Person, optionaler Status-Sensor (Puls) und die Heimzone
+        if self.config.get("ENABLE_LIVETRACK"):
+            for person in self.config.get("LIVETRACK_PERSONS", []) or []:
+                if not isinstance(person, dict):
+                    continue
+                for key in ("entity_id", "status_entity_id"):
+                    entity = person.get(key)
+                    if isinstance(entity, str) and entity:
+                        entities.add(entity)
+            home_zone = self.config.get("LIVETRACK_HOME_ZONE") or "zone.home"
+            entities.add(home_zone)
+
         return entities
     
     async def connect_to_ha(self):
@@ -199,7 +227,7 @@ class WebSocketStateManager:
                         state_data = response.json()
                         self.state_cache[entity_id] = {
                             "state": state_data.get("state"),
-                            "attributes": state_data.get("attributes", {}),
+                            "attributes": sanitize_attributes(state_data.get("attributes", {})),
                             "last_update": asyncio.get_event_loop().time()
                         }
                         logger.debug(f"Initial state loaded for {entity_id}: {state_data.get('state')}")
@@ -288,9 +316,10 @@ class WebSocketStateManager:
                 new_state = event_data.get("new_state")
                 
                 if entity_id and new_state:
+                    attributes = sanitize_attributes(new_state.get("attributes", {}))
                     self.state_cache[entity_id] = {
                         "state": new_state.get("state"),
-                        "attributes": new_state.get("attributes", {}),
+                        "attributes": attributes,
                         "last_update": asyncio.get_event_loop().time()
                     }
                     
@@ -300,7 +329,7 @@ class WebSocketStateManager:
                             "type": "state_update",
                             "entity_id": entity_id,
                             "state": new_state.get("state"),
-                            "attributes": new_state.get("attributes", {})
+                            "attributes": attributes
                         }
                         for callback in list(self.client_subscriptions[entity_id]):
                             try:
