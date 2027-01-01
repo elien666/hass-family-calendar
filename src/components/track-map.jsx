@@ -94,6 +94,8 @@ const MapContainer = styled.div`
       color: #ffffff;
       font-size: 18px;
       font-weight: 700;
+
+      svg { width: 28px; height: 28px; fill: #ffffff; }
     }
 
     .label {
@@ -108,6 +110,34 @@ const MapContainer = styled.div`
     }
 
     &.dimmed { filter: grayscale(1); opacity: .7; }
+  }
+
+  /* Wegpunkt einer Route (Start, Ziel) */
+  .lt-waypoint {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    pointer-events: none;
+
+    .dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: solid 4px #ffffff;
+      box-shadow: 0 1px 6px rgba(0, 0, 0, .55);
+      box-sizing: border-box;
+    }
+
+    .label {
+      margin-top: 2px;
+      padding: 1px 8px;
+      border-radius: 10px;
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 700;
+      white-space: nowrap;
+      box-shadow: 0 1px 6px rgba(0, 0, 0, .5);
+    }
   }
 
   .lt-distance.leaflet-tooltip {
@@ -138,21 +168,50 @@ const homeIcon = () => L.divIcon({
   html: `<div class="lt-home"><div class="ring"></div><div class="pin"><svg viewBox="0 0 24 24"><path d="${mdiHome}"/></svg></div><div class="label">Zuhause</div></div>`,
 })
 
+// Nur Pfaddaten aus @mdi/js zulassen – der Wert landet in einem SVG-Attribut.
+const safeIconPath = (path) => (typeof path === 'string' && /^[MmLlHhVvCcSsQqTtAaZz0-9\s,.\-]+$/.test(path) ? path : null)
+
 const personIcon = (person, dimmed) => {
   const color = safeColor(person.color)
+  const iconPath = safeIconPath(person.iconPath)
+  const dot = iconPath
+    ? `<svg viewBox="0 0 24 24"><path d="${iconPath}"/></svg>`
+    : escapeHtml(initials(person.name))
   return L.divIcon({
     className: '',
     iconSize: [140, 80],
     iconAnchor: [70, 24],
-    html: `<div class="lt-person${dimmed ? ' dimmed' : ''}"><div class="dot" style="background:${color}">${escapeHtml(initials(person.name))}</div><div class="label" style="background:${color}">${escapeHtml(person.name)}</div></div>`,
+    html: `<div class="lt-person${dimmed ? ' dimmed' : ''}"><div class="dot" style="background:${color}">${dot}</div><div class="label" style="background:${color}">${escapeHtml(person.name)}</div></div>`,
+  })
+}
+
+const waypointIcon = (waypoint) => {
+  const color = safeColor(waypoint.color)
+  return L.divIcon({
+    className: '',
+    iconSize: [120, 50],
+    iconAnchor: [60, 9],
+    html: `<div class="lt-waypoint"><div class="dot" style="background:${color}"></div><div class="label" style="background:${color}">${escapeHtml(waypoint.label)}</div></div>`,
   })
 }
 
 /**
- * Karte mit hervorgehobenem Zuhause und bis zu zwei Personen. Der Ausschnitt folgt
- * automatisch so, dass Zuhause und alle Personen sichtbar bleiben.
+ * Karte mit hervorgehobenem Zuhause, Markern (Personen oder das Auto) und ihren Spuren.
+ * Der Ausschnitt folgt automatisch so, dass Zuhause und alle Marker sichtbar bleiben.
+ *
+ * Genutzt von der LiveTrack-Ansicht und der Fahrtansicht fürs Auto.
+ *
+ * @param {Object} props
+ * @param {Object|null} props.home       { lat, lon, radius }
+ * @param {Array} props.persons          Marker: { id, name, color, position, active, stale,
+ *   atHome, homeDistanceKm, iconPath?, dimmed?, hideMarker? } – iconPath (aus @mdi/js) ersetzt
+ *   die Initialen, dimmed überschreibt das Ausgrauen inaktiver Marker, hideMarker zeichnet nur die Spur.
+ * @param {Object} props.trails          { [id]: { points: [[lat, lon]] } }
+ * @param {Array} [props.waypoints]      zusätzliche Punkte: { lat, lon, label, color }
+ * @param {boolean} [props.fitTrails]    ganze Spur in den Ausschnitt nehmen (statt nur der Marker)
+ * @param {string} [props.fitKey]        ändert sich der Wert, wird der Ausschnitt neu gesetzt
  */
-const LivetrackMap = ({ home, persons, trails }) => {
+const TrackMap = ({ home, persons, trails, waypoints, fitTrails = false, fitKey = '' }) => {
   const containerRef = React.useRef(null)
   const mapRef = React.useRef(null)
   const layerRef = React.useRef(null)
@@ -197,6 +256,13 @@ const LivetrackMap = ({ home, persons, trails }) => {
     }
   }, [])
 
+  // Anderer Inhalt (z. B. eine andere Fahrt): Ausschnitt neu bestimmen, auch wenn gerade
+  // jemand die Karte verschoben hat. Muss vor dem Zeichnen laufen.
+  React.useEffect(() => {
+    hasFittedRef.current = false
+    userMovedAtRef.current = 0
+  }, [fitKey])
+
   React.useEffect(() => {
     const map = mapRef.current
     const layer = layerRef.current
@@ -216,13 +282,14 @@ const LivetrackMap = ({ home, persons, trails }) => {
     persons.forEach(person => {
       if (!person.position) return
       const latLng = [person.position.lat, person.position.lon]
-      const dimmed = !person.active || person.stale
+      const dimmed = typeof person.dimmed === 'boolean' ? person.dimmed : (!person.active || person.stale)
       const color = safeColor(person.color)
       boundsPoints.push(latLng)
 
       const trailPoints = trails?.[person.id]?.points || []
       if (trailPoints.length > 1) {
         L.polyline(trailPoints, { color, weight: 5, opacity: dimmed ? 0.45 : 0.85, interactive: false }).addTo(layer)
+        if (fitTrails) trailPoints.forEach(point => boundsPoints.push(point))
       }
 
       // Gestrichelte Luftlinie nach Hause mit Entfernung – nur solange die Person unterwegs ist.
@@ -234,7 +301,14 @@ const LivetrackMap = ({ home, persons, trails }) => {
         }
       }
 
-      L.marker(latLng, { icon: personIcon(person, dimmed), interactive: false, zIndexOffset: 500 }).addTo(layer)
+      if (!person.hideMarker) {
+        L.marker(latLng, { icon: personIcon(person, dimmed), interactive: false, zIndexOffset: 500 }).addTo(layer)
+      }
+    })
+
+    ;(waypoints || []).forEach(waypoint => {
+      boundsPoints.push([waypoint.lat, waypoint.lon])
+      L.marker([waypoint.lat, waypoint.lon], { icon: waypointIcon(waypoint), interactive: false, zIndexOffset: 200 }).addTo(layer)
     })
 
     if (home) {
@@ -265,9 +339,9 @@ const LivetrackMap = ({ home, persons, trails }) => {
       map.fitBounds(bounds, { ...fitOptions, animate: false })
       hasFittedRef.current = true
     }
-  }, [home, persons, trails])
+  }, [home, persons, trails, waypoints, fitTrails, fitKey])
 
   return <MapContainer ref={containerRef} data-testid="livetrack-map" />
 }
 
-export default LivetrackMap
+export default TrackMap

@@ -94,6 +94,9 @@ For local development, create a `.env` file in the root directory based on `.env
 - `VITE_ENTITY_PRECLIMATE_STOP` - EV preclimate stop button entity
 - `VITE_ENTITY_CHARGING_STATE` - EV charging state binary sensor entity
 - `VITE_ENTITY_STATE_OF_CHARGE` - EV state of charge sensor entity (percentage)
+- `ENTITY_EV_DEVICE_TRACKER` - The car's `device_tracker`; adds the "Fahrten" button with a map of recent trips to the EV tile
+- `ENTITY_EV_IGNITION` - Optional ignition sensor (`0`/`off` = off) used to tell trips apart
+- `ENTITY_EV_TRIP_DISTANCE` - Optional distance counter in km (trip meter or odometer) for exact trip distances
 - `LIVETRACK_PERSONS` - JSON array of up to two people for the Garmin LiveTrack map, e.g., `[{"entity_id":"device_tracker.anna","name":"Anna","color":"#ff7043","status_entity_id":"sensor.anna_status"}]` (enables the feature when set)
 - `LIVETRACK_AUTO_OPEN` - `true` (default) opens the map automatically when a LiveTrack starts, `false` leaves it to the button
 - `LIVETRACK_HOME_ZONE` - Zone highlighted as home (default `zone.home`)
@@ -126,6 +129,10 @@ The "Live" button in the header opens a full-screen map that shows where someone
 - Missing values (no heart rate without a watch, no pace while standing) are simply hidden.
 - The LiveTrack URL contains an access token. The backend strips it from every state and history response, so it never reaches the browser.
 - Map tiles are loaded from OpenStreetMap, so the display needs internet access.
+
+**Car trips**
+
+Open the app with `?carTripsMock=1` (or `=2` for an additional ongoing trip) to see the trip view of the EV tile with made-up trips. Like the LiveTrack mock it needs neither configuration nor a backend.
 
 **Trying it without a running LiveTrack**
 

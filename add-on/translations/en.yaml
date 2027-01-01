@@ -68,6 +68,31 @@ configuration:
         name: Enabled
       entity_everyday_calendar:
         name: Everyday Calendar Entity
+  ev:
+    name: Electric Vehicle
+    description: Configure the electric vehicle tile.
+    fields:
+      enabled:
+        name: Enabled
+      entity_preclimate_status:
+        name: Preclimate Status Entity
+      entity_preclimate_start:
+        name: Preclimate Start Entity
+      entity_preclimate_stop:
+        name: Preclimate Stop Entity
+      entity_charging_state:
+        name: Charging State Entity
+      entity_state_of_charge:
+        name: State of Charge Entity
+      entity_device_tracker:
+        name: Location Entity (trip view)
+        description: "The car's device_tracker. When set, a \"Fahrten\" button with a map appears next to the climate button."
+      entity_ignition:
+        name: Ignition Entity (trip view)
+        description: "Optional. Sensor reporting 0 or off while the ignition is off. Without it, trips are split at pauses between position changes."
+      entity_trip_distance:
+        name: Distance Counter Entity (trip view)
+        description: "Optional. Trip meter or odometer in km. Without it, the distance is estimated from the line on the map."
   livetrack:
     name: Garmin LiveTrack
     description: Map view showing where people are during a Garmin LiveTrack (requires the "Garmin LiveTrack" HA integration).
