@@ -1,6 +1,6 @@
-**1.55.1 - 2027-01-01**
+**1.55.2 - 2027-01-01**
 
 ### Fixes
-- fix(addon): User-Bundle nach user-bundles.d verschieben
+- fix(livetrack): Referer für OSM-Kacheln senden
 
 
