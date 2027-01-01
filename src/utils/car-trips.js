@@ -4,6 +4,7 @@ import {
   CAR_TRIPS_GAP,
   CAR_TRIPS_MERGE_PAUSE,
   CAR_TRIPS_MIN_DISTANCE_KM,
+  CAR_TRIPS_START_GRACE,
 } from './constants'
 
 /**
@@ -182,8 +183,10 @@ export const buildTrips = ({ trackerRows, ignitionRows, distanceRows, now = Date
     const pathKm = pathDistanceKm(points)
     const distanceKm = counterKm !== null ? counterKm : pathKm
 
-    // Zündung an ohne Bewegung (Radio hören, Vorklimatisieren) ist keine Fahrt.
-    if (!ongoing && (moving.length === 0 || Math.max(distanceKm, pathKm) < CAR_TRIPS_MIN_DISTANCE_KM)) return
+    // Zündung an ohne Bewegung (Radio hören, Vorklimatisieren) ist keine Fahrt. Eine gerade
+    // begonnene Fahrt bekommt etwas Zeit, bis die erste Position eintrifft.
+    const noMovement = moving.length === 0 || Math.max(distanceKm, pathKm) < CAR_TRIPS_MIN_DISTANCE_KM
+    if (noMovement && (!ongoing || end - interval.start > CAR_TRIPS_START_GRACE)) return
 
     trips.push({
       id: String(interval.start),

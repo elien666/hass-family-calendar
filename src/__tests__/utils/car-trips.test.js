@@ -139,6 +139,12 @@ describe('buildTrips mit Zündungssensor', () => {
     expect(open).toHaveLength(1)
     expect(open[0].points).toEqual([[53.55, 9.99]])
   })
+
+  it('zeigt Zündung an ohne Bewegung nach ein paar Minuten nicht mehr als Fahrt', () => {
+    // z. B. Vorklimatisieren oder Radio hören im Stand
+    const parked = buildTrips({ trackerRows: [pos(-60, 53.55, 9.99)], ignitionRows: [ign(0, '2')], now: min(10) })
+    expect(parked).toEqual([])
+  })
 })
 
 describe('buildTrips ohne Zündungssensor', () => {

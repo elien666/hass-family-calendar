@@ -358,8 +358,10 @@ def load_config() -> Dict[str, Any]:
     # auto_open: Pop-up öffnet sich von selbst, sobald ein LiveTrack startet (Default an).
     config["LIVETRACK_AUTO_OPEN"] = _get_bool_config(
         "LIVETRACK_AUTO_OPEN", "livetrack.auto_open", True, in_ha, has_bashio, options_json)
-    if not config["LIVETRACK_HOME_ZONE"]:
-        config["LIVETRACK_HOME_ZONE"] = "zone.home"
+    # Die Heimzone gilt auch für die Fahrtansicht des Autos, also unabhängig davon laden,
+    # ob LiveTrack aktiviert ist.
+    config["LIVETRACK_HOME_ZONE"] = _get_config_value(
+        "LIVETRACK_HOME_ZONE", "livetrack.home_zone", "zone.home", in_ha, has_bashio, options_json) or "zone.home"
 
     # Calendars configuration
     calendars = _get_config_value("CALENDARS", "calendars", [], in_ha, has_bashio, options_json)

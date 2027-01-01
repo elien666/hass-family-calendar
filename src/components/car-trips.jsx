@@ -130,7 +130,12 @@ const CarTrips = () => {
   const close = React.useCallback(() => setVisible(false), [])
 
   const selected = trips.find(trip => trip.id === selectedId) || trips[0] || null
-  const mapData = React.useMemo(() => tripMapData(selected, home), [selected, home])
+  // Die Fahrtenliste wird regelmäßig neu berechnet. Solange sich an der gewählten Fahrt nichts
+  // ändert, bleiben die Kartendaten dieselben – sonst würde die Karte jedes Mal neu zeichnen
+  // und einen von Hand gewählten Ausschnitt wieder verwerfen.
+  const selectedKey = selected ? `${selected.id}|${selected.points.length}|${selected.ongoing}` : ''
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const mapData = React.useMemo(() => tripMapData(selected, home), [selectedKey, home])
 
   if (!available) {
     return null

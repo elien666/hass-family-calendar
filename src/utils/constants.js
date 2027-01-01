@@ -46,3 +46,4 @@ export const CAR_TRIPS_MERGE_PAUSE = 5 * 60000      // kürzere Stopps zerteilen
 export const CAR_TRIPS_GAP = 5 * 60000              // ohne Zündungssensor: so lange ohne Positionswechsel = Fahrtende
 export const CAR_TRIPS_END_TOLERANCE = 2 * 60000    // letzte Position/Kilometer dürfen so lange nach "Zündung aus" eintreffen
 export const CAR_TRIPS_MIN_DISTANCE_KM = 0.1        // darunter gilt "Zündung an" nicht als Fahrt
+export const CAR_TRIPS_START_GRACE = 3 * 60000      // so lange darf eine laufende Fahrt ohne Bewegung in der Liste stehen
