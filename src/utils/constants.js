@@ -39,3 +39,11 @@ export const LIVETRACK_TRAIL_MAX_POINTS = 2000      // Obergrenze der gezeichnet
 export const LIVETRACK_AUTOFIT_PAUSE = 30000        // nach manuellem Verschieben so lange nicht neu zentrieren
 export const LIVETRACK_MOCK_TICK = 2000             // Mock-Modus: Abstand der simulierten Trackpunkte
 export const LIVETRACK_HISTORY_LOOKBACK = 24 * 3600000 // so weit zurück wird die Spur aus der HA-Historie geholt (eine Session läuft höchstens 24 h)
+
+// Fahrtansicht fürs Auto
+export const CAR_TRIPS_LOOKBACK = 7 * 24 * 3600000  // so weit zurück werden Fahrten aus der HA-Historie geholt
+export const CAR_TRIPS_MERGE_PAUSE = 5 * 60000      // kürzere Stopps zerteilen eine Fahrt nicht
+export const CAR_TRIPS_GAP = 5 * 60000              // ohne Zündungssensor: so lange ohne Positionswechsel = Fahrtende
+export const CAR_TRIPS_END_TOLERANCE = 2 * 60000    // letzte Position/Kilometer dürfen so lange nach "Zündung aus" eintreffen
+export const CAR_TRIPS_MIN_DISTANCE_KM = 0.1        // darunter gilt "Zündung an" nicht als Fahrt
+export const CAR_TRIPS_START_GRACE = 3 * 60000      // so lange darf eine laufende Fahrt ohne Bewegung in der Liste stehen

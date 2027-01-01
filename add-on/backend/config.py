@@ -333,13 +333,17 @@ def load_config() -> Dict[str, Any]:
 
     _load_feature_config(config, enabled_env_key="EV_ENABLED",
         enabled_bashio_key="ev.enabled", config_enable_key="ENABLE_EV",
-        auto_enable_env_keys=["ENTITY_PRECLIMATE_STATUS", "ENTITY_CHARGING_STATE", "ENTITY_STATE_OF_CHARGE"],
+        auto_enable_env_keys=["ENTITY_PRECLIMATE_STATUS", "ENTITY_CHARGING_STATE", "ENTITY_STATE_OF_CHARGE", "ENTITY_EV_DEVICE_TRACKER"],
         auto_enable_mode="any", config_keys=[
             ("ENTITY_PRECLIMATE_STATUS", "ev.entity_preclimate_status", ""),
             ("ENTITY_PRECLIMATE_START", "ev.entity_preclimate_start", ""),
             ("ENTITY_PRECLIMATE_STOP", "ev.entity_preclimate_stop", ""),
             ("ENTITY_CHARGING_STATE", "ev.entity_charging_state", ""),
             ("ENTITY_STATE_OF_CHARGE", "ev.entity_state_of_charge", ""),
+            # Fahrtansicht (optional): Position, Zündung und Kilometerzähler des Autos
+            ("ENTITY_EV_DEVICE_TRACKER", "ev.entity_device_tracker", ""),
+            ("ENTITY_EV_IGNITION", "ev.entity_ignition", ""),
+            ("ENTITY_EV_TRIP_DISTANCE", "ev.entity_trip_distance", ""),
         ], **ctx)
     
     # Garmin LiveTrack: Kartenansicht mit der Position laufender Personen.
@@ -354,8 +358,10 @@ def load_config() -> Dict[str, Any]:
     # auto_open: Pop-up öffnet sich von selbst, sobald ein LiveTrack startet (Default an).
     config["LIVETRACK_AUTO_OPEN"] = _get_bool_config(
         "LIVETRACK_AUTO_OPEN", "livetrack.auto_open", True, in_ha, has_bashio, options_json)
-    if not config["LIVETRACK_HOME_ZONE"]:
-        config["LIVETRACK_HOME_ZONE"] = "zone.home"
+    # Die Heimzone gilt auch für die Fahrtansicht des Autos, also unabhängig davon laden,
+    # ob LiveTrack aktiviert ist.
+    config["LIVETRACK_HOME_ZONE"] = _get_config_value(
+        "LIVETRACK_HOME_ZONE", "livetrack.home_zone", "zone.home", in_ha, has_bashio, options_json) or "zone.home"
 
     # Calendars configuration
     calendars = _get_config_value("CALENDARS", "calendars", [], in_ha, has_bashio, options_json)

@@ -8,7 +8,7 @@ vi.mock('../../utils/logger', () => ({
 vi.mock('../../utils/mdi-icon', () => ({ default: () => null }))
 // Kein JSX: .js-Testdateien werden ohne JSX-Parser übersetzt.
 // Die Karte selbst (Leaflet) braucht echtes Layout – hier geht es nur um das Pop-up-Verhalten.
-vi.mock('../../components/livetrack-map', () => ({ default: () => React.createElement('div', { 'data-testid': 'map' }) }))
+vi.mock('../../components/track-map', () => ({ default: () => React.createElement('div', { 'data-testid': 'map' }) }))
 
 let livetrackState
 vi.mock('../../utils/use-livetrack', () => ({ default: () => livetrackState }))

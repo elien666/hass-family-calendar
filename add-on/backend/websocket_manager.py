@@ -117,10 +117,14 @@ class WebSocketStateManager:
         
         # EV
         if self.config.get("ENABLE_EV"):
-            for key in ["ENTITY_PRECLIMATE_STATUS", "ENTITY_CHARGING_STATE", "ENTITY_STATE_OF_CHARGE"]:
+            for key in ["ENTITY_PRECLIMATE_STATUS", "ENTITY_CHARGING_STATE", "ENTITY_STATE_OF_CHARGE",
+                        "ENTITY_EV_DEVICE_TRACKER", "ENTITY_EV_IGNITION", "ENTITY_EV_TRIP_DISTANCE"]:
                 entity = self.config.get(key, "")
                 if entity:
                     entities.add(entity)
+            # Fahrtansicht: die Karte hebt das Zuhause hervor und braucht dafür die Heimzone
+            if self.config.get("ENTITY_EV_DEVICE_TRACKER"):
+                entities.add(self.config.get("LIVETRACK_HOME_ZONE") or "zone.home")
         
         # Everyday calendar
         if self.config.get("ENABLE_EVERYDAY_CALENDAR"):

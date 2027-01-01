@@ -78,6 +78,9 @@ schema:
     entity_preclimate_stop: str?
     entity_charging_state: str?
     entity_state_of_charge: str?
+    entity_device_tracker: str?
+    entity_ignition: str?
+    entity_trip_distance: str?
   livetrack:
     enabled: bool
     auto_open: bool?

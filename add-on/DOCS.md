@@ -75,6 +75,29 @@ Beide Optionen müssen gesetzt sein.
 - `entity_charging_state` — Ladezustand
 - `entity_state_of_charge` — Akkustand
 
+**Fahrtansicht (optional)**
+
+Ist `entity_device_tracker` gesetzt, erscheint neben dem Klima-Button der Button „Fahrten". Er öffnet eine Karte mit den Fahrten der letzten 7 Tage: Spur, Start und Ziel, Zuhause hervorgehoben, daneben eine Liste mit Datum, Uhrzeit, Dauer und Strecke. Vorausgewählt ist die laufende, sonst die letzte Fahrt.
+
+- `entity_device_tracker` — `device_tracker` des Autos (Position)
+- `entity_ignition` — optional: Zündungssensor. Eine Fahrt läuft von „Zündung an" bis „Zündung aus"; als „aus" gelten die Zustände `0` und `off`. Stopps unter 5 Minuten zerteilen eine Fahrt nicht. Ohne diesen Sensor endet eine Fahrt nach 5 Minuten ohne Positionswechsel.
+- `entity_trip_distance` — optional: Kilometerzähler in km (Tageskilometer oder Kilometerstand). Ohne ihn wird die Strecke aus der Linie auf der Karte geschätzt und mit „ca." gekennzeichnet.
+
+```yaml
+ev:
+  enabled: true
+  entity_device_tracker: device_tracker.mein_auto
+  entity_ignition: sensor.mein_auto_ignition_state
+  entity_trip_distance: sensor.mein_auto_distance_start
+```
+
+Hinweise:
+
+- Die Fahrten stammen aus der Historie von Home Assistant. Es ist nur sichtbar, was der Recorder noch aufbewahrt (Standard: 10 Tage); ein Fahrtenbuch ersetzt die Ansicht nicht.
+- Die Spur ist so fein, wie das Auto seine Position meldet. Bei einer Position alle zwei Minuten schneidet die Linie Kurven ab.
+- Als Zuhause dient die Zone aus `livetrack.home_zone` (Standard `zone.home`), auch wenn LiveTrack nicht aktiviert ist.
+- Zum Ausprobieren ohne Auto die Oberfläche mit `?carTripsMock=1` öffnen (`=2` zeigt zusätzlich eine laufende Fahrt).
+
 #### Garmin LiveTrack
 
 Zeigt auf einer Karte, wo jemand während einer Garmin-LiveTrack-Aktivität gerade ist und wie weit von zu Hause entfernt. Voraussetzung ist die Home-Assistant-Integration [Garmin LiveTrack](https://github.com/tjuuljensen/ha-garmin-livetrack), die pro Person einen `device_tracker` anlegt.
