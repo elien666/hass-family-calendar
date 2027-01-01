@@ -174,7 +174,10 @@ jobs:
           check_file "add-on/rootfs/etc/s6-overlay/s6-rc.d/family-calendar/type"
           check_file "add-on/rootfs/etc/s6-overlay/s6-rc.d/family-calendar/finish"
           check_file "add-on/rootfs/etc/s6-overlay/s6-rc.d/family-calendar/dependencies.d/base"
-          check_file "add-on/rootfs/etc/s6-overlay/s6-rc.d/user/contents.d/family-calendar"
+          check_file "add-on/rootfs/etc/s6-overlay/user-bundles.d/user/contents.d/family-calendar"
+          check_file "add-on/rootfs/etc/s6-overlay/user-bundles.d/user/type"
+          # s6-overlay >= 3.2.3.2: ein altes s6-rc.d/user löst beim Start Schreibzugriffe aus, die AppArmor blockiert
+          test ! -e add-on/rootfs/etc/s6-overlay/s6-rc.d/user || { echo "FAIL: user bundle must live in user-bundles.d, not s6-rc.d/user"; ERRORS=$((ERRORS + 1)); }
           grep -q "longrun" add-on/rootfs/etc/s6-overlay/s6-rc.d/family-calendar/type || { echo "FAIL: type must contain 'longrun'"; ERRORS=$((ERRORS + 1)); }
           test -x add-on/rootfs/etc/s6-overlay/s6-rc.d/family-calendar/run || { echo "FAIL: run must be executable"; ERRORS=$((ERRORS + 1)); }
           if [ $ERRORS -gt 0 ]; then echo "$ERRORS error(s) found"; exit 1; fi
