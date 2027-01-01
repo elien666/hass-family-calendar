@@ -1,13 +1,9 @@
-**1.54.0 - 2026-09-21**
+**1.55.0 - 2027-01-01**
 
 ### Features
-- feat(cctv): Kamera-Token abschaffen, Ausfall einer Kamera sauber behandeln
-- feat(cctv): Snapshot als Poster und schnellere WebRTC-Aushandlung
-
-### Fixes
-- fix(cctv): Snapshot ohne Kamera-Token über den Backend-Proxy laden
+- feat(livetrack): Kartenansicht für Garmin LiveTrack als Pop-up
 
 ### Other
-- style(cctv): Badge zeigt nur noch TCP, UDP oder MJPEG
+- docs(livetrack): Einrichtung und Verhalten der LiveTrack-Karte beschreiben
 
 

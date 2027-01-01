@@ -11,6 +11,7 @@ A magic mirror dashboard for Home Assistant which can be used without a mirror:
 - HVV (Hamburg public transport) departures
 - Doorbell notifications with CCTV integration
 - Everyday calendar tracking
+- Garmin LiveTrack map: see where someone is running and how far from home
 
 ## Tech Stack
 
@@ -19,6 +20,7 @@ A magic mirror dashboard for Home Assistant which can be used without a mirror:
 - **Luxon** for date/time handling
 - **Home Assistant JS WebSocket** for real-time updates
 - **Axios** for API requests
+- **Leaflet** with OpenStreetMap tiles for the LiveTrack map
 
 ## Getting Started
 
@@ -92,6 +94,9 @@ For local development, create a `.env` file in the root directory based on `.env
 - `VITE_ENTITY_PRECLIMATE_STOP` - EV preclimate stop button entity
 - `VITE_ENTITY_CHARGING_STATE` - EV charging state binary sensor entity
 - `VITE_ENTITY_STATE_OF_CHARGE` - EV state of charge sensor entity (percentage)
+- `LIVETRACK_PERSONS` - JSON array of up to two people for the Garmin LiveTrack map, e.g., `[{"entity_id":"device_tracker.anna","name":"Anna","color":"#ff7043","status_entity_id":"sensor.anna_status"}]` (enables the feature when set)
+- `LIVETRACK_AUTO_OPEN` - `true` (default) opens the map automatically when a LiveTrack starts, `false` leaves it to the button
+- `LIVETRACK_HOME_ZONE` - Zone highlighted as home (default `zone.home`)
 
 ### Home Assistant Add-on Configuration
 
@@ -104,6 +109,27 @@ When running as a Home Assistant add-on, configuration is managed through the Ho
    - Entity-based features require their respective entity IDs
 
 See `add-on/README.md` for detailed add-on configuration instructions.
+
+### Garmin LiveTrack Map
+
+The "Live" button in the header opens a full-screen map that shows where someone is during a Garmin LiveTrack activity, the route so far, and the distance from home. Home is highlighted so children can see at a glance where the person is relative to it. Up to two people can be shown at the same time.
+
+**Prerequisites in Home Assistant**
+
+1. Install the custom integration [Garmin LiveTrack](https://github.com/tjuuljensen/ha-garmin-livetrack). It creates a `device_tracker` and a status sensor per Garmin user.
+2. Feed it LiveTrack links: either manually with the action `garmin_livetrack.add_url`, or automatically by letting Home Assistant's IMAP integration read the LiveTrack emails (add a mailbox as recipient in Garmin Connect, enable "Listen for IMAP events" in the integration). See the integration's documentation for the IMAP template.
+
+**Behaviour**
+
+- With `auto_open` enabled the map opens as soon as a new session starts and closes two minutes after the last one ended. Closing it by hand keeps it closed until another session starts.
+- The route is restored from Home Assistant's history when the app (re)loads, so it survives the kiosk's periodic reload. Point density depends on the integration's update profile (roughly one point per minute by default).
+- Missing values (no heart rate without a watch, no pace while standing) are simply hidden.
+- The LiveTrack URL contains an access token. The backend strips it from every state and history response, so it never reaches the browser.
+- Map tiles are loaded from OpenStreetMap, so the display needs internet access.
+
+**Trying it without a running LiveTrack**
+
+Open the app with `?livetrackMock=2` (or `=1`) to simulate runners in time lapse; add `&livetrackAutoOpen=0` to try the button-only behaviour. Mock mode needs neither configuration nor a backend.
 
 ### Getting Your Home Assistant Token (for local development)
 

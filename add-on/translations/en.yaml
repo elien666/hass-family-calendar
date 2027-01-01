@@ -68,6 +68,21 @@ configuration:
         name: Enabled
       entity_everyday_calendar:
         name: Everyday Calendar Entity
+  livetrack:
+    name: Garmin LiveTrack
+    description: Map view showing where people are during a Garmin LiveTrack (requires the "Garmin LiveTrack" HA integration).
+    fields:
+      enabled:
+        name: Enabled
+      auto_open:
+        name: Open automatically
+        description: Open the map as soon as a LiveTrack starts. Off = button only.
+      home_zone:
+        name: Home zone
+        description: "Zone highlighted as home (default: zone.home)"
+      persons:
+        name: People
+        description: "Per person: entity_id (device_tracker of the integration), optional name, color (e.g. #ff7043) and status_entity_id (status sensor, provides heart rate)"
   calendars:
     name: Calendars
     description: List of calendar entities to display.

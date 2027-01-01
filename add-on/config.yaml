@@ -1,6 +1,6 @@
 name: "Familienkalender"
 description: "Unser cooler Kalender mit Dashboard"
-version: "1.54.0"
+version: "1.55.0"
 slug: "family-calendar"
 image: "ghcr.io/elien666/family-calendar/{arch}"
 init: false
@@ -36,6 +36,10 @@ options:
     enabled: false
   ev:
     enabled: false
+  livetrack:
+    enabled: false
+    auto_open: true
+    persons: []
 schema:
   weather:
     enabled: bool
@@ -74,6 +78,15 @@ schema:
     entity_preclimate_stop: str?
     entity_charging_state: str?
     entity_state_of_charge: str?
+  livetrack:
+    enabled: bool
+    auto_open: bool?
+    home_zone: str?
+    persons:
+      - entity_id: str
+        name: str?
+        color: str?
+        status_entity_id: str?
   calendars:
     - name: str
       icon: str?

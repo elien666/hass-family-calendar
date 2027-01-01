@@ -239,3 +239,21 @@ class TestConfigCache:
         config1 = get_config()
         config2 = get_config()
         assert config1 is config2
+
+
+class TestLivetrackConfig:
+    def test_disabled_by_default(self, mock_no_bashio):
+        config = load_config()
+        assert config["ENABLE_LIVETRACK"] is False
+        assert config["LIVETRACK_PERSONS"] == []
+        assert config["LIVETRACK_AUTO_OPEN"] is True
+        assert config["LIVETRACK_HOME_ZONE"] == "zone.home"
+
+    def test_enabled_from_env(self, mock_no_bashio, monkeypatch):
+        monkeypatch.setenv("LIVETRACK_PERSONS", '[{"entity_id":"device_tracker.anna","name":"Anna"}]')
+        monkeypatch.setenv("LIVETRACK_AUTO_OPEN", "false")
+        clear_cache()
+        config = load_config()
+        assert config["ENABLE_LIVETRACK"] is True
+        assert config["LIVETRACK_PERSONS"] == [{"entity_id": "device_tracker.anna", "name": "Anna"}]
+        assert config["LIVETRACK_AUTO_OPEN"] is False

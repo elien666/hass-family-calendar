@@ -30,3 +30,12 @@ export const GARAGE_FEEDBACK_TIMEOUT = 3000
 // Kalender: Auto-Scroll zur aktuellen Uhrzeit
 export const CALENDAR_AUTOSCROLL_RESUME = 120000 // 2 Minuten ohne Berührung
 export const CALENDAR_NOW_TICK = 30000 // Jetzt-Linie nachführen
+
+// Garmin LiveTrack (Kartenansicht)
+export const LIVETRACK_STALE_AFTER = 5 * 60000      // letzter Trackpunkt älter → Marker ausgegraut
+export const LIVETRACK_CLOSE_DELAY = 120000         // automatisch geöffnetes Pop-up schließt so lange nach dem Ende
+export const LIVETRACK_NOW_TICK = 30000             // "vor x Min." nachführen
+export const LIVETRACK_TRAIL_MAX_POINTS = 2000      // Obergrenze der gezeichneten Spur je Person
+export const LIVETRACK_AUTOFIT_PAUSE = 30000        // nach manuellem Verschieben so lange nicht neu zentrieren
+export const LIVETRACK_MOCK_TICK = 2000             // Mock-Modus: Abstand der simulierten Trackpunkte
+export const LIVETRACK_HISTORY_LOOKBACK = 24 * 3600000 // so weit zurück wird die Spur aus der HA-Historie geholt (eine Session läuft höchstens 24 h)

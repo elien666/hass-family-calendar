@@ -84,6 +84,21 @@ configuration:
         name: Ladezustand-Entität
       entity_state_of_charge:
         name: Akkustand-Entität
+  livetrack:
+    name: Garmin LiveTrack
+    description: Kartenansicht mit der Position laufender Personen (benötigt die HA-Integration "Garmin LiveTrack").
+    fields:
+      enabled:
+        name: Aktiviert
+      auto_open:
+        name: Automatisch öffnen
+        description: Karte von selbst öffnen, sobald ein LiveTrack startet. Aus = nur über den Button.
+      home_zone:
+        name: Heimzone
+        description: "Zone, die als Zuhause markiert wird (Standard: zone.home)"
+      persons:
+        name: Personen
+        description: "Je Person: entity_id (device_tracker der Integration), optional name, color (z. B. #ff7043) und status_entity_id (Status-Sensor, liefert den Puls)"
   calendars:
     name: Kalender
     description: Liste der anzuzeigenden Kalender-Entitäten.

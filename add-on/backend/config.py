@@ -342,6 +342,21 @@ def load_config() -> Dict[str, Any]:
             ("ENTITY_STATE_OF_CHARGE", "ev.entity_state_of_charge", ""),
         ], **ctx)
     
+    # Garmin LiveTrack: Kartenansicht mit der Position laufender Personen.
+    # Die Daten liefert die HA-Integration "ha-garmin-livetrack" (ein device_tracker
+    # pro Person, optional ein Status-Sensor für den Puls).
+    _load_feature_config(config, enabled_env_key="LIVETRACK_ENABLED",
+        enabled_bashio_key="livetrack.enabled", config_enable_key="ENABLE_LIVETRACK",
+        auto_enable_env_keys=["LIVETRACK_PERSONS"], config_keys=[
+            ("LIVETRACK_PERSONS", "livetrack.persons", []),
+            ("LIVETRACK_HOME_ZONE", "livetrack.home_zone", "zone.home"),
+        ], **ctx)
+    # auto_open: Pop-up öffnet sich von selbst, sobald ein LiveTrack startet (Default an).
+    config["LIVETRACK_AUTO_OPEN"] = _get_bool_config(
+        "LIVETRACK_AUTO_OPEN", "livetrack.auto_open", True, in_ha, has_bashio, options_json)
+    if not config["LIVETRACK_HOME_ZONE"]:
+        config["LIVETRACK_HOME_ZONE"] = "zone.home"
+
     # Calendars configuration
     calendars = _get_config_value("CALENDARS", "calendars", [], in_ha, has_bashio, options_json)
     config["CALENDARS"] = calendars if isinstance(calendars, list) else []
@@ -354,7 +369,7 @@ def load_config() -> Dict[str, Any]:
     
     # Log summary of loaded configuration
     logger.info(f"Configuration loaded successfully (in_ha={in_ha})")
-    logger.info(f"Features enabled: weather={config.get('ENABLE_WEATHER')}, hvv={config.get('ENABLE_HVV')}, garage={config.get('ENABLE_GARAGE')}, laundry={config.get('ENABLE_LAUNDRY')}, doorbell={config.get('ENABLE_DOORBELL')}, everyday_calendar={config.get('ENABLE_EVERYDAY_CALENDAR')}, ev={config.get('ENABLE_EV')}")
+    logger.info(f"Features enabled: weather={config.get('ENABLE_WEATHER')}, hvv={config.get('ENABLE_HVV')}, garage={config.get('ENABLE_GARAGE')}, laundry={config.get('ENABLE_LAUNDRY')}, doorbell={config.get('ENABLE_DOORBELL')}, everyday_calendar={config.get('ENABLE_EVERYDAY_CALENDAR')}, ev={config.get('ENABLE_EV')}, livetrack={config.get('ENABLE_LIVETRACK')}")
     
     # Log key configuration values (without sensitive data)
     if config.get('ENABLE_WEATHER'):

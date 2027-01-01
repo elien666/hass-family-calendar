@@ -11,6 +11,7 @@ A full-screen dashboard for Home Assistant displaying calendar events, weather f
 - **Laundry Status** - Track washing machine and dryer states
 - **Doorbell Notifications** - Real-time doorbell alerts with CCTV integration
 - **Everyday Calendar** - Visual tracking calendar for daily habits
+- **Garmin LiveTrack Map** - See where someone is running and how far from home
 - **Ingress Support** - Accessible through Home Assistant's ingress proxy
 
 ## Installation
@@ -127,6 +128,33 @@ Each feature can be individually enabled or disabled using toggle switches in th
 - Enable everyday calendar visual tracking for daily habits
 - When enabled, configure:
   - `entity_everyday_calendar` - Entity ID for the everyday calendar sensor
+
+**Garmin LiveTrack** (`livetrack`)
+- Adds a "Live" button to the header that opens a map with the current position of people on a Garmin LiveTrack activity, their route so far and the distance from home (home is highlighted)
+- Requires the Home Assistant custom integration [Garmin LiveTrack](https://github.com/tjuuljensen/ha-garmin-livetrack), which provides a `device_tracker` per Garmin user
+- When enabled, configure:
+  - `auto_open` - `true` (default) opens the map automatically when a LiveTrack starts and closes it two minutes after it ended; `false` means the map only opens via the button
+  - `home_zone` - Zone highlighted as home (default `zone.home`)
+  - `persons` - Up to two people, each with:
+    - `entity_id` - The person's `device_tracker` from the integration
+    - `name` - Optional display name (defaults to the Garmin display name)
+    - `color` - Optional marker colour, e.g. `#ff7043`
+    - `status_entity_id` - Optional status sensor of the integration; only needed to show heart rate
+- Example:
+  ```yaml
+  livetrack:
+    enabled: true
+    auto_open: true
+    persons:
+      - entity_id: device_tracker.anna
+        name: Mama
+        status_entity_id: sensor.anna_garmin_livetrack_anna_status
+      - entity_id: device_tracker.ben
+        name: Papa
+        color: "#29b6f6"
+  ```
+- The route is restored from Home Assistant's history after a reload. The LiveTrack URL with its access token is filtered out by the add-on and never reaches the browser. Map tiles come from OpenStreetMap, so the display needs internet access.
+- To try the view without a running LiveTrack, open the add-on with `?livetrackMock=2` appended to the URL.
 
 **Go2RTC Base URL** (`go2rtc_base_url`)
 - Configure the base URL for your go2rtc installation
