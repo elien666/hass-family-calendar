@@ -163,7 +163,13 @@ const LivetrackMap = ({ home, persons, trails }) => {
     const container = containerRef.current
     const map = L.map(container, { zoomControl: true, attributionControl: true })
     map.setView([51.2, 10.4], 6)
-    L.tileLayer(TILE_URL, { attribution: TILE_ATTRIBUTION, maxZoom: 19 }).addTo(map)
+    // Home Assistant liefert die Seite mit "Referrer-Policy: no-referrer" aus. Ohne Referer
+    // sperrt OpenStreetMap die Kacheln (403 "Access blocked"), daher hier ausdrücklich setzen.
+    L.tileLayer(TILE_URL, {
+      attribution: TILE_ATTRIBUTION,
+      maxZoom: 19,
+      referrerPolicy: 'strict-origin-when-cross-origin',
+    }).addTo(map)
     layerRef.current = L.layerGroup().addTo(map)
     mapRef.current = map
     // Neue Karte, neuer Ausschnitt (im Dev-Modus hängt React die Effekte zweimal ein)
