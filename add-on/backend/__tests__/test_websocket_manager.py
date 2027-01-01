@@ -672,3 +672,68 @@ class TestConstructor:
         monkeypatch.setenv("SUPERVISOR_TOKEN", "tok")
         mgr = WebSocketStateManager({"HASS_WEBSOCKET_URL": "ws://custom:8123/ws"})
         assert mgr.ha_ws_url == "ws://custom:8123/ws"
+
+
+class TestLivetrack:
+    """LiveTrack: abonnierte Entitäten und Token-Filter."""
+
+    def test_livetrack_entities(self, monkeypatch):
+        monkeypatch.setenv("SUPERVISOR_TOKEN", "tok")
+        config = {
+            "ENABLE_LIVETRACK": True,
+            "LIVETRACK_HOME_ZONE": "zone.home",
+            "LIVETRACK_PERSONS": [
+                {"entity_id": "device_tracker.anna", "status_entity_id": "sensor.anna_status"},
+                {"entity_id": "device_tracker.ben"},
+                "kaputt",
+                {"name": "ohne entity"},
+            ],
+        }
+        mgr = WebSocketStateManager(config)
+        assert mgr.get_entities_from_config() == {
+            "device_tracker.anna", "sensor.anna_status", "device_tracker.ben", "zone.home",
+        }
+
+    def test_livetrack_disabled_subscribes_nothing(self, monkeypatch):
+        monkeypatch.setenv("SUPERVISOR_TOKEN", "tok")
+        mgr = WebSocketStateManager({
+            "ENABLE_LIVETRACK": False,
+            "LIVETRACK_PERSONS": [{"entity_id": "device_tracker.anna"}],
+        })
+        assert mgr.get_entities_from_config() == set()
+
+    def test_sanitize_removes_livetrack_url(self):
+        from websocket_manager import sanitize_attributes
+        attrs = {
+            "url": "https://livetrack.garmin.com/session/abc/token/SECRET",
+            "other": "HTTPS://LiveTrack.Garmin.com/session/x?token=y",
+            "heart_rate_bpm": 142,
+            "garmin_user": "Anna",
+        }
+        assert sanitize_attributes(attrs) == {"heart_rate_bpm": 142, "garmin_user": "Anna"}
+        assert sanitize_attributes(None) == {}
+
+    @pytest.mark.asyncio
+    async def test_state_changed_never_forwards_token(self, monkeypatch):
+        monkeypatch.setenv("SUPERVISOR_TOKEN", "tok")
+        mgr = WebSocketStateManager({})
+        received = []
+
+        async def callback(message):
+            received.append(message)
+
+        mgr.subscribe_client("sensor.anna_status", callback)
+        await mgr.handle_message(json.dumps({
+            "type": "event",
+            "event": {"event_type": "state_changed", "data": {
+                "entity_id": "sensor.anna_status",
+                "new_state": {"state": "active", "attributes": {
+                    "url": "https://livetrack.garmin.com/session/abc/token/SECRET",
+                    "heart_rate_bpm": 150,
+                }},
+            }},
+        }))
+        await asyncio.sleep(0)
+        assert "SECRET" not in json.dumps(received)
+        assert "SECRET" not in json.dumps(mgr.get_state("sensor.anna_status"), default=str)
+        assert received[-1]["attributes"] == {"heart_rate_bpm": 150}

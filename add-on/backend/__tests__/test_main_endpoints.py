@@ -360,3 +360,57 @@ class TestSpaFallback:
         response = client.get("/assets/main.js")
         # Assets served from static mount — 404 when file doesn't exist
         assert response.status_code in (200, 404)
+
+
+class TestHaApiProxyLivetrackToken:
+    def test_states_response_never_contains_livetrack_token(self, base_config, httpx_mock):
+        """Der REST-Proxy darf die LiveTrack-URL samt Token nicht an den Browser geben."""
+        httpx_mock.add_response(
+            url="http://homeassistant.local:8123/api/states/sensor.anna_status",
+            json={
+                "entity_id": "sensor.anna_status",
+                "state": "active",
+                "attributes": {
+                    "url": "https://livetrack.garmin.com/session/abc/token/SECRET",
+                    "heart_rate_bpm": 150,
+                },
+            },
+            status_code=200,
+        )
+
+        with patch.dict(os.environ, {"SUPERVISOR_TOKEN": "", "HASS_ACCESS_TOKEN": "test-ha-token"}, clear=False), \
+             patch("backend.config.get_config", return_value=base_config), \
+             patch("backend.config.clear_cache"), \
+             patch("backend.main.WebSocketStateManager"), \
+             patch("backend.main.get_config", return_value=base_config):
+            from backend.main import app
+            from starlette.testclient import TestClient
+            with TestClient(app, raise_server_exceptions=False) as client:
+                response = client.get("/api/states/sensor.anna_status")
+                assert response.status_code == 200
+                assert "SECRET" not in response.text
+                assert response.json()["attributes"] == {"heart_rate_bpm": 150}
+
+    def test_history_response_never_contains_livetrack_token(self, base_config, httpx_mock):
+        """Auch die Historie (Liste von Listen) wird gefiltert."""
+        httpx_mock.add_response(
+            json=[[
+                {"entity_id": "sensor.anna_status", "state": "active", "attributes": {
+                    "url": "https://livetrack.garmin.com/session/abc/token/SECRET", "distance_km": 1.2}},
+                {"entity_id": "sensor.anna_status", "state": "ended", "attributes": {"distance_km": 2.0}},
+            ]],
+            status_code=200,
+        )
+
+        with patch.dict(os.environ, {"SUPERVISOR_TOKEN": "", "HASS_ACCESS_TOKEN": "test-ha-token"}, clear=False), \
+             patch("backend.config.get_config", return_value=base_config), \
+             patch("backend.config.clear_cache"), \
+             patch("backend.main.WebSocketStateManager"), \
+             patch("backend.main.get_config", return_value=base_config):
+            from backend.main import app
+            from starlette.testclient import TestClient
+            with TestClient(app, raise_server_exceptions=False) as client:
+                response = client.get("/api/history/period/2027-01-01T00:00:00Z?filter_entity_id=sensor.anna_status")
+                assert response.status_code == 200
+                assert "SECRET" not in response.text
+                assert [row["attributes"] for row in response.json()[0]] == [{"distance_km": 1.2}, {"distance_km": 2.0}]

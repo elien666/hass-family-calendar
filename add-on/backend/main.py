@@ -39,7 +39,7 @@ from starlette.middleware.base import BaseHTTPMiddleware
 
 from .config import get_config, clear_cache
 from .proxy import create_geofox_signature
-from .websocket_manager import WebSocketStateManager, HACommandError
+from .websocket_manager import WebSocketStateManager, HACommandError, sanitize_attributes
 
 # Configure all loggers to use the same format
 formatter = logging.Formatter('%(asctime)s - %(levelname)s - %(name)s - %(message)s', datefmt='%Y-%m-%d %H:%M:%S')
@@ -128,6 +128,36 @@ def handle_proxy_error(exc: Exception, service_name: str, target_url: str):
         raise HTTPException(status_code=504, detail=f"Timeout connecting to {service_name}")
     logger.error(f"Error proxying to {service_name} ({target_url}): {exc}")
     raise HTTPException(status_code=502, detail=f"Error connecting to {service_name}")
+
+
+def _sanitize_states_body(content: bytes) -> bytes:
+    """Remove Garmin LiveTrack links (they carry an access token) from state and history responses.
+
+    Mirrors the filter on the WebSocket state cache so the token cannot reach the
+    browser through the REST proxy either. Anything that is not the expected JSON
+    is passed through unchanged.
+    """
+    try:
+        data = json.loads(content)
+    except (ValueError, TypeError):
+        return content
+
+    def clean(state):
+        if isinstance(state, dict) and isinstance(state.get("attributes"), dict):
+            state["attributes"] = sanitize_attributes(state["attributes"])
+        return state
+
+    if isinstance(data, list):
+        # /api/states: list of states. /api/history/period: list of lists of states.
+        data = [
+            [clean(state) for state in item] if isinstance(item, list) else clean(item)
+            for item in data
+        ]
+    elif isinstance(data, dict):
+        data = clean(data)
+    else:
+        return content
+    return json.dumps(data).encode("utf-8")
 
 
 app = FastAPI(title="Family Calendar Backend")
@@ -601,8 +631,12 @@ async def proxy_api(path: str, request: Request):
 
             logger.debug(f"Response status: {response.status_code} from {target_url}")
 
+            content = response.content
+            if request.method == "GET" and (path == "states" or path.startswith(("states/", "history/"))):
+                content = _sanitize_states_body(content)
+
             return Response(
-                content=response.content,
+                content=content,
                 status_code=response.status_code,
                 headers=filter_response_headers(response.headers)
             )
